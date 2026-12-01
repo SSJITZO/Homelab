@@ -1,0 +1,8 @@
+# Terraform state: a full record of the infrastructure, may contain secrets
+*.tfstate
+*.tfstate.*
+# Variable values: contains the API token
+*.tfvars
+# Downloaded provider plugins (large, re-downloadable)
+.terraform/
+crash.log
