@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (gitignored), fill in real values, then: chmod 600 terraform.tfvars
+pm_endpoint    = "https://<proxmox-ip>:8006/"
+pm_api_token   = "terraform@pve!tf=<token-secret>"
+ssh_public_key = "ssh-ed25519 AAAA... <comment>"
