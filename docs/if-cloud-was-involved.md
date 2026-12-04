@@ -78,4 +78,4 @@ Prices are approximate US list prices as of November 2026.
 
 ---
 
-*Related: [roadmap](./gap_closure_roadmap.md) · [Pi 1 hardening](./pi1_hardening.md) · [Suricata alert triage](./suricata_alert_triage.md)*
+*Related: [roadmap](./roadmap.md) · [Pi 1 hardening](./pi1_hardening.md) · [Suricata alert triage](./suricata_alert_triage.md)*
