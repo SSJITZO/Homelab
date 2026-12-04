@@ -6,3 +6,11 @@ maint_time: "03:30:00"
 verify_services: "fail2ban tailscaled"
 verify_ufw: 1
 verify_dns: "1.1.1.1"
+
+# UniFi config backup (unifi-backup.yml). Use an API key, or a local view-only admin.
+unifi_url: "https://192.168.10.1"
+unifi_api_key: "CHANGE-ME"
+# unifi_username: "backup-viewer"
+# unifi_password: "CHANGE-ME"
+unifi_insecure_tls: "true"   # until the gateway certificate is exported to unifi_ca_file
+unifi_ntfy_url: "{{ ntfy_ops_url }}"

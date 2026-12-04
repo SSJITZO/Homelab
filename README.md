@@ -64,7 +64,7 @@ This repo documents the real build: the architecture, the configs, and the actua
 
 **2027: network and security automation**
 - NetBox on the k3s cluster as the source of truth for VLANs, IPs and devices
-- Network config backup: the UniFi config pulled through its API into git on a schedule, with diff alerts
+- Network config backup: the UniFi config pulled through its API into git every hour, with change alerts. **Code and tests ready:** [`automation/unifi-backup/`](./automation/unifi-backup); deploying to Pi 4 next
 - An FRR routing lab (OSPF/BGP) built by Terraform and configured by Ansible
 - Firewall policy as code, with a `plan` on every pull request
 - Security automation: a SIEM alert triggers a firewall block through the API

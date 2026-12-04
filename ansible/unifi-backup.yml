@@ -1,0 +1,86 @@
+# unifi-backup.yml - install the UniFi config backup on the monitoring Pi.
+#
+# Credentials never live in this repo. Put them in host_vars/<host>.yml
+# (gitignored) or pass them at run time:
+#
+#   unifi_url: https://192.168.10.1
+#   unifi_api_key: "..."              # or unifi_username / unifi_password
+#   unifi_ntfy_url: "https://ntfy.sh/<ops-topic>"
+#
+#   ansible-playbook unifi-backup.yml -K --limit pi4
+#   ansible-playbook unifi-backup.yml -K --limit pi4 --check --diff   (note: --diff prints the config)
+
+- name: UniFi config backup
+  hosts: pi4
+  become: true
+
+  tasks:
+    - name: git is installed
+      ansible.builtin.apt:
+        name: git
+        state: present
+
+    - name: Service account exists (no login shell, no home)
+      ansible.builtin.user:
+        name: unifi-backup
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+
+    - name: Script is installed
+      ansible.builtin.copy:
+        src: ../automation/unifi-backup/unifi_backup.py
+        dest: /usr/local/bin/unifi_backup.py
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Config folder exists
+      ansible.builtin.file:
+        path: /etc/unifi-backup
+        state: directory
+        owner: root
+        group: unifi-backup
+        mode: "0750"
+
+    - name: Config file holds this host's settings (readable by the service account only)
+      ansible.builtin.copy:
+        dest: /etc/unifi-backup/unifi-backup.conf
+        owner: root
+        group: unifi-backup
+        mode: "0640"
+        content: |
+          UNIFI_URL={{ unifi_url }}
+          UNIFI_SITE={{ unifi_site | default('default') }}
+          UNIFI_API_KEY={{ unifi_api_key | default('') }}
+          UNIFI_USERNAME={{ unifi_username | default('') }}
+          UNIFI_PASSWORD={{ unifi_password | default('') }}
+          UNIFI_CA_FILE={{ unifi_ca_file | default('') }}
+          UNIFI_INSECURE_TLS={{ unifi_insecure_tls | default('false') }}
+          BACKUP_DIR=/var/lib/unifi-backup/repo
+          NTFY_URL={{ unifi_ntfy_url | default('') }}
+      no_log: true
+
+    - name: systemd units are installed
+      ansible.builtin.copy:
+        src: "../automation/unifi-backup/{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        mode: "0644"
+      loop:
+        - unifi-backup.service
+        - unifi-backup.timer
+      notify: Reload systemd
+
+    - name: Flush handlers so systemd sees the new units
+      ansible.builtin.meta: flush_handlers
+
+    - name: Timer is enabled and running
+      ansible.builtin.systemd:
+        name: unifi-backup.timer
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: true

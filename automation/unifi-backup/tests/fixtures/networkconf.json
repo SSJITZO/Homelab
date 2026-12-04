@@ -1,0 +1,6 @@
+{"meta": {"rc": "ok"}, "data": [
+  {"_id": "aaa01", "name": "Trusted", "purpose": "corporate", "vlan": 10, "ip_subnet": "192.168.10.1/24", "dhcpd_enabled": true, "dhcpd_dns_1": "192.168.10.20"},
+  {"_id": "aaa02", "name": "Servers", "purpose": "corporate", "vlan": 20, "ip_subnet": "192.168.20.1/24", "dhcpd_enabled": true},
+  {"_id": "aaa03", "name": "IoT", "purpose": "corporate", "vlan": 30, "ip_subnet": "192.168.30.1/24", "dhcpd_enabled": true},
+  {"_id": "aaa04", "name": "Lab", "purpose": "corporate", "vlan": 50, "ip_subnet": "192.168.50.1/24", "dhcpd_enabled": true}
+]}
