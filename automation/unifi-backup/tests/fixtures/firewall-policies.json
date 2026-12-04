@@ -1,0 +1,5 @@
+[
+  {"_id": "p3", "index": 10000, "name": "Servers to Pi-hole DNS - Allow", "action": "ALLOW", "protocol": "udp", "destination": {"port": "53"}},
+  {"_id": "p1", "index": 2, "name": "Block invalid", "action": "BLOCK", "connection_state_type": "INVALID"},
+  {"_id": "p2", "index": 10, "name": "Trusted to Servers - Block", "action": "BLOCK", "connection_states": ["NEW", "INVALID"]}
+]

@@ -1,0 +1,4 @@
+{"meta": {"rc": "ok"}, "data": [
+  {"_id": "w1", "name": "Home", "security": "wpapsk", "x_passphrase": "correct-horse-battery-staple", "networkconf_id": "aaa01",
+   "radius": {"enabled": false, "x_secret": "radius-shared-secret"}, "num_sta": 7}
+]}

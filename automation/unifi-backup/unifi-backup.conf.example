@@ -1,0 +1,27 @@
+# /etc/unifi-backup/unifi-backup.conf  (owner root:unifi-backup, mode 0640)
+# Holds a credential: never commit the real file.
+
+# Gateway address. Use the gateway's IP on a VLAN this host can reach.
+UNIFI_URL=https://192.168.10.1
+UNIFI_SITE=default
+
+# Option A (preferred): an API key from UniFi Network > Settings > Control Plane > Integrations.
+UNIFI_API_KEY=
+# Option B: a dedicated LOCAL, VIEW-ONLY admin (not your own account).
+# Use it if the API key is refused (401) on the classic endpoints.
+UNIFI_USERNAME=
+UNIFI_PASSWORD=
+
+# TLS. The gateway's certificate is self-signed. Best: export it once and point to it.
+UNIFI_CA_FILE=
+# Lab fallback only; leave false once UNIFI_CA_FILE is set.
+UNIFI_INSECURE_TLS=false
+
+# Where the git history of the config lives. Private: stays on this host.
+BACKUP_DIR=/var/lib/unifi-backup/repo
+
+# ntfy topic URL for change alerts (the ops topic). The topic name works like a password.
+NTFY_URL=
+
+# Optional: comma-separated subset of sections. Empty = all.
+SECTIONS=

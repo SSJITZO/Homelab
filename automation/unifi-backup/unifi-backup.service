@@ -1,0 +1,21 @@
+[Unit]
+Description=Back up the UniFi network and firewall config to git and alert on change
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=unifi-backup
+Group=unifi-backup
+ExecStart=/usr/local/bin/unifi_backup.py --config /etc/unifi-backup/unifi-backup.conf
+# Least privilege: the job can only write its own state folder.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/unifi-backup
+StateDirectory=unifi-backup
+StateDirectoryMode=0700
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6
+TimeoutStartSec=120
