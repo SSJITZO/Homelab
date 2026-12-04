@@ -2,7 +2,7 @@
 
 Terraform builds Proxmox VMs from a text file instead of the web UI. One `terraform apply` clones the Ubuntu 24.04 cloud-init template, sizes the VM, injects the login user and SSH key, boots it and reports its IP. The same command run again changes nothing. A change made by hand shows up as drift. `terraform destroy` followed by `terraform apply` rebuilds the VM identically in about two minutes.
 
-This is the first step toward building the rest of the lab VMs (Wazuh, k3s, Windows Server) from code.
+The first build was a throwaway test VM (199 `tf-test`), used for the verification below. The code now manages the lab VMs as a map with `for_each`. Adding a VM is one more line in `locals.vms`. The first entry is **VM 120 `k3s-1`**, the Kubernetes node ([`kubernetes/k3s/`](../../kubernetes/k3s)).
 
 ## How it fits together
 
@@ -113,9 +113,25 @@ The layered test made the fault easy to isolate. The curl test proved the token 
 - **Secrets:** a least-privilege token, a `sensitive` variable, tfvars and state kept out of git.
 - **Repeatable:** destroy and rebuild gives an identical VM in about two minutes.
 
+## From one test VM to a VM map (`for_each`)
+
+`tf-test` was a single hard-coded resource. The lab VMs are now one resource with `for_each` over a map:
+
+```hcl
+locals {
+  vms = {
+    "k3s-1" = { vm_id = 120, cores = 2, memory = 4096, disk = 30, ip = "192.168.20.120/24" }
+  }
+}
+```
+
+- The plan for that change was `1 to add, 0 to change, 1 to destroy`: the new `lab["k3s-1"]` was created and the old `test` resource (tf-test) was destroyed, because it was no longer in the code. That's why every plan gets read before `apply`.
+- k3s-1 gets a **static IP** and Pi-hole DNS through cloud-init. A cluster node's address can't change under its certificates and Ingress.
+- The output used to read IPs from the guest agent. Once k3s was running, the agent also reported the pod network (`10.42.0.x`), so `plan` kept showing output drift. The output now reads the IP from `locals`, and `plan` is clean.
+
 ## Next
 
-- VM 120 `k3s-1` (2 vCPU / 4 GB) and VM 110 Wazuh (4 vCPU / 8 GB) from the same pattern, refactored into a reusable module with `for_each`
+- VM 110 Wazuh (4 vCPU / 8 GB) as one more entry in `locals.vms`
 - Hand off from Terraform to Ansible for configuration (Terraform outputs the IP, Ansible patches and hardens)
 - Replace `insecure = true` once the internal certificates from the reverse proxy work are in place
 - Remote state with locking once more than one machine runs Terraform
