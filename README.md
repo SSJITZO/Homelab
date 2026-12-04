@@ -49,13 +49,14 @@ This repo documents the real build: the architecture, the configs, and the actua
 - Real-time alert pipeline: Suricata and UniFi IPS alerts pushed to a phone via ntfy, with benign signatures triaged and suppressed in [`docs/suricata_alert_triage.md`](./docs/suricata_alert_triage.md)
 - Service health checks every 5 minutes with phone alerts on failure and recovery: two-failure threshold, no repeat alerts, proven by stopping a service on purpose ([`automation/healthcheck/`](./automation/healthcheck))
 - Infrastructure as code with Terraform: Proxmox VMs cloned from a cloud-init template by a least-privilege API token, with drift detection and destroy/rebuild verified ([`terraform/proxmox/`](./terraform/proxmox))
+- Kubernetes (k3s) on a Terraform-built VM: a 3-replica app behind a Service and Traefik Ingress, with load balancing, self-healing and scaling tested ([`kubernetes/k3s/`](./kubernetes/k3s))
 
 ## In progress / roadmap
 
 - SIEM deployment (Wazuh) — centralizing logs from every device above
 - Windows Server + Active Directory — identity/access management lab
 - An isolated attacker/target pair (Kali + Metasploitable2) for hands-on detection engineering, mapped to MITRE ATT&CK
-- Kubernetes (k3s) on Terraform-built VMs, and the remaining lab VMs (Wazuh, Windows Server) moved to Terraform
+- The remaining lab VMs (Wazuh, Windows Server) moved to Terraform, and real workloads on the k3s cluster
 - A public/hybrid cloud project (Azure or AWS free tier) linked back to this network via Tailscale or WireGuard
 
 Full roadmap and certification mapping: [`docs/gap_closure_roadmap.md`](./docs/gap_closure_roadmap.md)
@@ -89,6 +90,6 @@ Full network, rack, and career-mapping diagrams live in [`diagrams/`](./diagrams
 
 ## Technologies
 
-`Proxmox VE` `UniFi Network` `VLANs & Zone Firewalls` `Tailscale` `WireGuard` `Suricata IDS` `ntfy` `fail2ban` `ufw` `DNSSEC` `nftables` `Pi-hole` `Docker` `Jellyfin` `SMB/CIFS` `Raspberry Pi OS` `Linux Administration` `Bash` `systemd timers` `Ansible` `Jinja2` `Terraform` `cloud-init`
+`Proxmox VE` `UniFi Network` `VLANs & Zone Firewalls` `Tailscale` `WireGuard` `Suricata IDS` `ntfy` `fail2ban` `ufw` `DNSSEC` `nftables` `Pi-hole` `Docker` `Jellyfin` `SMB/CIFS` `Raspberry Pi OS` `Linux Administration` `Bash` `systemd timers` `Ansible` `Jinja2` `Terraform` `cloud-init` `Kubernetes (k3s)` `Traefik`
 
-*(Planned: Wazuh, Windows Server/AD, Kali, Kubernetes, Azure/AWS)*
+*(Planned: Wazuh, Windows Server/AD, Kali, Azure/AWS)*
