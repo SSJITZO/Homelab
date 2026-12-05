@@ -42,6 +42,7 @@ This repo documents the real build: the architecture, the configs, and the actua
 
 - Multi-VLAN network with a documented, enforced firewall policy (zone-based, least-privilege)
 - A verified, alert-generating IDS sensor — see [`incident-reports/`](./incident-reports) for a real detection walkthrough
+- Real incident handled end to end: an off-brand Android TV box on the IoT VLAN caught acting as a residential proxy node by the gateway IPS, identified from switch-port and event-log data, and contained remotely within an hour ([report](./incident-reports/2026-12-05-iot-tv-box-residential-proxy.md))
 - Self-hosted media platform (Jellyfin) with request management (Jellyseerr), running in Docker on the NAS
 - Hypervisor-backed virtualization with NAS-integrated shared storage
 - Remote access via a Tailscale subnet router, replacing the original WireGuard server (double-NAT behind the ISP gateway diagnosed and resolved during the move)
