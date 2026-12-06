@@ -19,6 +19,15 @@ spec:
         image: nginxdemos/hello:plain-text
         ports:
         - containerPort: 80
+        readinessProbe:          # only Ready pods receive traffic
+          httpGet:
+            path: /
+            port: 80
+          periodSeconds: 2
+        lifecycle:
+          preStop:               # keep serving 5 s while the endpoint is removed
+            exec:
+              command: ["sleep", "5"]
         resources:
           requests:
             cpu: 50m
@@ -53,3 +62,14 @@ spec:
             name: hello
             port:
               number: 80
+---
+# Never let a drain take the app below 2 running pods.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: hello-pdb
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: hello
