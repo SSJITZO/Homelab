@@ -17,6 +17,7 @@ provider "proxmox" {
 locals {
   vms = {
     "k3s-1" = { vm_id = 120, cores = 2, memory = 4096, disk = 30, ip = "192.168.20.120/24" }
+    "k3s-2" = { vm_id = 121, cores = 2, memory = 4096, disk = 30, ip = "192.168.20.121/24" }
   }
 }
 

@@ -2,7 +2,7 @@
 
 **Direction:** network and security automation, with cloud. Every network and security change here should end up as code: versioned in git, reviewed in a pull request, applied by a tool, and checked afterwards.
 
-*Updated 2026-12-03.*
+*Updated 2026-12-06.*
 
 ## Done
 
@@ -16,7 +16,7 @@
 | Monitoring | Health checks every 5 minutes with failure and recovery alerts | [automation/healthcheck/](../automation/healthcheck) |
 | Pi 3 and Pi 4 | Hardened NVMe baseline, onboarded to Ansible and Tailscale | [pi3_pi4_baseline.md](./pi3_pi4_baseline.md) |
 | Infrastructure as code | Terraform builds Proxmox VMs from a cloud-init template with a least-privilege API token; drift detection and destroy/rebuild tested | [terraform/proxmox/](../terraform/proxmox) |
-| Containers | k3s on a Terraform-built VM: a 3-replica app behind a Service and Traefik Ingress; load balancing, self-healing and scaling tested | [kubernetes/k3s/](../kubernetes/k3s) |
+| Containers | Two-node k3s cluster built with Terraform: a 3-replica app behind a Service and Traefik Ingress; load balancing, self-healing and scaling tested; node drained, patched and rebooted under load with zero failed requests after adding a readiness probe, preStop hook and PodDisruptionBudget | [kubernetes/k3s/](../kubernetes/k3s) |
 
 ## December 2026
 
