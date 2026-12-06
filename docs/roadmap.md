@@ -16,7 +16,7 @@
 | Monitoring | Health checks every 5 minutes with failure and recovery alerts | [automation/healthcheck/](../automation/healthcheck) |
 | Pi 3 and Pi 4 | Hardened NVMe baseline, onboarded to Ansible and Tailscale | [pi3_pi4_baseline.md](./pi3_pi4_baseline.md) |
 | Infrastructure as code | Terraform builds Proxmox VMs from a cloud-init template with a least-privilege API token; drift detection and destroy/rebuild tested | [terraform/proxmox/](../terraform/proxmox) |
-| Containers | Two-node k3s cluster built with Terraform: a 3-replica app behind a Service and Traefik Ingress; load balancing, self-healing and scaling tested; node drained, patched and rebooted under load with zero failed requests after adding a readiness probe, preStop hook and PodDisruptionBudget | [kubernetes/k3s/](../kubernetes/k3s) |
+| Containers | Two-node k3s cluster built with Terraform: a 3-replica app behind a Service and Traefik Ingress; load balancing, self-healing and scaling tested; both nodes drained, kernel-patched and rebooted under load; zero failed requests after adding a readiness probe, preStop hook and PodDisruptionBudget to the app and making the Traefik ingress highly available (2 replicas spread across nodes) | [kubernetes/k3s/](../kubernetes/k3s) |
 
 ## December 2026
 

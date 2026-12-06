@@ -172,6 +172,71 @@ The PDB visibly held the drain: evicting the second pod right away would have le
 
 **Lesson:** "the Deployment keeps 3 replicas" isn't the same as zero downtime. Graceful removal (preStop), health-gated traffic (readiness) and a disruption budget are what make maintenance invisible, and a load test during the change is what proves it.
 
+## Patching the control plane, and the ingress single point of failure
+
+### Draining and rebooting k3s-1 (the control plane)
+
+k3s-1 was now the node behind on its kernel (151 vs 155). Before the drain it was running more than the app: **Traefik** (the only ingress pod), CoreDNS, metrics-server and the storage provisioner. The drain moved all of them to k3s-2; only the `svclb-traefik` DaemonSet pod stayed.
+
+![control-plane drain: system pods moved to k3s-2](evidence/13-control-plane-drain.png)
+
+The traffic loop ran from the laptop against **k3s-2's address** (every node answers on port 80), since .120 disappears while k3s-1 reboots. While k3s-1 was down the Kubernetes API was unavailable, but the worker kept serving: **every request during the reboot returned 200**. Workers don't need the control plane to keep running what they already have.
+
+**But two requests failed (`000`) during the drain itself**, when the single Traefik pod was evicted and restarted on k3s-2. The app was redundant; the ingress in front of it wasn't.
+
+![two 000s while Traefik moved; 200s through the reboot](evidence/14-control-plane-reboot-loop-two-000.png)
+
+### Making Traefik highly available
+
+k3s installs Traefik from a bundled Helm chart, so `kubectl scale` would be undone on the next restart. The change goes into a **HelmChartConfig** ([`traefik-config.yaml`](./traefik-config.yaml)), placed in `/var/lib/rancher/k3s/server/manifests/` on k3s-1, which k3s applies automatically:
+
+| Setting | Why |
+|---|---|
+| `replicas: 2` | No single front door |
+| PodDisruptionBudget `minAvailable: 1` | A drain never takes both copies down |
+| `topologySpreadConstraints` on `kubernetes.io/hostname` | One copy per node; otherwise draining the node holding both still drops traffic |
+| preStop `sleep 5` | Same race as the app: keep serving while the endpoint is removed |
+| `matchLabelKeys: [pod-template-hash]` | Count only the current revision's pods when spreading (see below) |
+
+It took three iterations, each found by testing:
+
+1. **Two replicas, but both on k3s-1.** The spread rule only applies at scheduling time, and k3s-2 was cordoned when the new pods were created. A `rollout restart` with both nodes schedulable spread them.
+
+   ![two replicas on the same node](evidence/15-traefik-two-replicas-same-node.png)
+
+2. **Spread across nodes, but a drain still dropped two requests.** The evicted Traefik pod shut down immediately while node network rules still sent it traffic. Added the preStop delay.
+
+   ![drain with spread replicas but no preStop: two 000s](evidence/16-traefik-drain-without-prestop.png)
+
+3. **The preStop rollout put both new replicas on k3s-2.** During a rolling update the spread rule counted the old pods (one per node) as well as the new ones, so the scheduler saw the nodes as balanced and placed both new pods together. Adding `matchLabelKeys: [pod-template-hash]` makes it count only pods of the same revision. The next rollout ended with one replica per node.
+
+   ![rollout gotcha: both new replicas on k3s-2](evidence/17-rollout-both-replicas-on-k3s-2.png)
+
+   The rendered Deployment didn't show `matchLabelKeys` afterwards, so placement is verified after every Traefik rollout: `kubectl -n kube-system get pods -l app.kubernetes.io/name=traefik -o wide`.
+
+### Final test
+
+Traefik on both nodes; drain k3s-2 under the traffic loop. Only `traefik-7d67b59c7b-lcd5g` (the k3s-2 copy) was evicted; the k3s-1 copy kept serving.
+
+![one replica per node, drain evicts the k3s-2 copy](evidence/18-traefik-spread-and-drain.png)
+
+**Every request returned 200.**
+
+![final drain: zero errors](evidence/19-final-drain-zero-errors.png)
+
+### All runs
+
+| # | Change under test | Setup | Errors |
+|---|---|---|---|
+| 1 | Drain k3s-2 | App: 3 replicas only | 2 × 504 |
+| 2 | Drain k3s-2 | + readiness probe, preStop, PDB on the app | 0 |
+| 3 | Drain + reboot k3s-1 (control plane) | Traefik: 1 replica | 2 × 000 when Traefik moved; 0 during the reboot |
+| 4 | Drain k3s-2 | Traefik: 2 replicas spread, no preStop | 2 × 000 |
+| 5 | Traefik rollout | Spread counted old pods | both replicas on one node (fixed with `matchLabelKeys`) |
+| 6 | Drain k3s-2 | Traefik: 2 replicas spread + preStop + PDB | **0** |
+
+**Lesson:** high availability has to cover every hop on the request path, not just the app. A load test during each change is what found the ingress gap, the shutdown race and the rollout gotcha.
+
 ## Notes
 
 - **Static IP from Terraform:** a cluster node's address is baked into its certificate and the Ingress endpoint, so it can't change with DHCP.
@@ -183,6 +248,6 @@ The PDB visibly held the drain: evicting the second pod right away would have le
 
 - `kubectl` from the laptop (copy the kubeconfig, point it at 192.168.20.120)
 - A real workload with persistent storage (`local-path` volume), and its manifests kept here
-- Patch k3s-1 the same way (it's now the node behind on kernel); with a single control plane the API is briefly unavailable but running pods keep serving
-- A liveness probe, and three control-plane nodes for HA
+- A liveness probe, and three control-plane nodes so the API survives a server reboot
+- Rollback practice with `kubectl rollout undo`
 - Log shipping to the Wazuh SIEM once it's up
