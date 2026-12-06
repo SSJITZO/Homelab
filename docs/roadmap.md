@@ -2,7 +2,7 @@
 
 **Direction:** network and security automation, with cloud. Every network and security change here should end up as code: versioned in git, reviewed in a pull request, applied by a tool, and checked afterwards.
 
-*Updated 2026-12-03.*
+*Updated 2026-12-06.*
 
 ## Done
 
@@ -11,7 +11,7 @@
 | Network | Six VLANs behind a UniFi zone firewall, least-privilege rules evaluated by ID, zero port forwards | [README](../README.md), [incident reports](../incident-reports) |
 | Remote access | Tailscale, with Pi 1 as the single subnet router | [2026-11-05 incident](../incident-reports/2026-11-05-tailscale-subnet-route-conflict.md) |
 | DNS | Pi-hole v6 with DNSSEC on a hardened Pi 1 (default-deny ufw behind a rollback timer) | [pi1_hardening.md](./pi1_hardening.md) |
-| Detection | Suricata IDS on a switch mirror port, alerts to a phone, tuned with scoped suppressions | [suricata_alert_triage.md](./suricata_alert_triage.md) |
+| Detection | Suricata IDS on a switch mirror port, alerts to a phone, tuned with scoped suppressions; gateway IPS caught and contained a compromised IoT box | [suricata_alert_triage.md](./suricata_alert_triage.md), [2026-12-05 incident](../incident-reports/2026-12-05-iot-tv-box-residential-proxy.md) |
 | Configuration as code | Ansible across all four Pis: baseline and a staggered monthly maintenance job with post-reboot checks | [ansible/](../ansible), [automation/maintenance/](../automation/maintenance) |
 | Monitoring | Health checks every 5 minutes with failure and recovery alerts | [automation/healthcheck/](../automation/healthcheck) |
 | Pi 3 and Pi 4 | Hardened NVMe baseline, onboarded to Ansible and Tailscale | [pi3_pi4_baseline.md](./pi3_pi4_baseline.md) |
@@ -42,7 +42,7 @@ Hardening alongside the builds:
 3. **Generated configs:** DNS records and the Ansible inventory generated from NetBox instead of edited by hand.
 4. **Routing lab:** FRRouting VMs (OSPF, then BGP) built by Terraform, configured by Ansible, with automated checks that the expected routes are present.
 5. **Firewall policy as code:** firewall rules managed through the vendor's API or Terraform provider, with a `plan` posted on every pull request.
-6. **Security automation:** a Wazuh alert triggers a block on the firewall through its API, with a phone notification and an audit trail.
+6. **Security automation pipeline:** Wazuh, CrowdSec, YARA and Velociraptor feeding a Python responder that enriches alerts from the UniFi API and IP reputation, notifies with full context, and contains a device through the firewall API after approval, with an audit trail. See [security_automation_pipeline.md](./security_automation_pipeline.md).
 7. **Hybrid cloud:** an AWS VPC (subnets, security groups, routing) built with Terraform and connected back to the lab, with on-prem and cloud policy managed from this repo.
 
 Later: Windows Server and Active Directory, and an isolated attack range (Kali on the laptop, Metasploitable on VLAN 50) for the attack-and-detect loop, once the Proxmox bridge is VLAN-aware.
