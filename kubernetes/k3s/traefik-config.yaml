@@ -1,0 +1,31 @@
+# k3s installs Traefik from a bundled Helm chart. This HelmChartConfig overrides
+# the chart's values; k3s applies it from /var/lib/rancher/k3s/server/manifests/
+# on the server node (and re-applies it on every restart), so a plain
+# `kubectl scale` would be undone - this file is the source of truth.
+#
+# Install:  sudo cp traefik-config.yaml /var/lib/rancher/k3s/server/manifests/
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    deployment:
+      replicas: 2                 # no single front door
+      lifecycle:
+        preStop:                  # keep serving 5 s while the endpoint is removed
+          exec:
+            command: ["/bin/sh", "-c", "sleep 5"]
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1             # a drain never takes both down
+    topologySpreadConstraints:    # one replica per node
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: traefik
+        matchLabelKeys:
+          - pod-template-hash     # count only the current revision's pods during a rollout
