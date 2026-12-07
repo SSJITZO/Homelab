@@ -3,7 +3,7 @@
 **Date:** 2026-12-05
 **Affected system:** An off-brand Android TV streaming box (IoT VLAN, 192.168.30.0/24, wired to the core switch)
 **Severity:** Medium (a compromised device on the network; contained by VLAN segmentation and the gateway IPS; no evidence of lateral movement or credential theft)
-**Status:** Contained. The device has been retired from the network; follow-up items are listed below.
+**Status:** Contained. The household kept the device; it now runs under containment (see the remediation table).
 
 ## Summary
 
@@ -60,9 +60,10 @@ An off-brand, uncertified Android TV streaming box was acting as a **residential
 | Step | Status |
 |---|---|
 | Disable core switch port 6 remotely | Done (16:18) |
-| Retire the TV box. A factory reset can't be trusted with firmware-level malware; replace it with a Play Protect / Google TV-certified, Roku, Fire TV or Apple TV device | Pending (on site) |
-| Block the box's known MAC addresses in UniFi so it's refused on any port or SSID | Pending |
-| Verify IoT → Internal = Block in the zone policy | Pending |
+| Retire the TV box, or contain it | **Contained instead of retired** (household decision, 2026-12-07): see [Containing an Untrusted IoT Device](../docs/iot_untrusted_device_containment.md) |
+| Block the box's Wi-Fi radio so it can't join another network | Done (MAC filter on the access point) |
+| Verify IoT → Internal = Block in the zone policy | Done: IoT → Internal is Block All except Pi-hole DNS and Jellyfin |
+| Force IoT DNS through Pi-hole and block DNS bypass | Done (2026-12-07) |
 | Search the IPS log for any other client hitting the same signatures or addresses | Pending |
 | Check the house for other off-brand Android streaming boxes | Pending |
 
@@ -75,7 +76,7 @@ An off-brand, uncertified Android TV streaming box was acting as a **residential
 
 ## Related findings from the same logs
 
-- **The NAS was blocked from reaching Pi-hole for DNS** by the Servers → Trusted block policy. It needs a narrow allow rule (Servers → Pi-hole, port 53 only) or a different DNS server.
+- **NAS → Pi 1 packets blocked by the Servers → Trusted policy.** Correction (2026-12-07): these were not DNS (a Servers → Pi-hole DNS allow already exists). They came from the NAS admin page (port 9999) replying to Pi 1, the Tailscale subnet router, after the connection had closed, so the firewall marked them Invalid and dropped them. Harmless.
 - **Several consumer devices are on the Management VLAN** (a game console, a TV, a phone). They belong on IoT or Trusted.
 
 ## Skills demonstrated
